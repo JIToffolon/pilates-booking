@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { formatAR } from "../../../../lib/datetime";
+import Link from "next/link";
 
 export default async function AdminSessionsPage({
     searchParams,
@@ -129,7 +130,10 @@ export default async function AdminSessionsPage({
                             {(sessions ?? []).map((s) => (
                                 <div key={s.id} className="flex items-center justify-between gap-3 border rounded-md p-3">
                                     <div className="min-w-0">
-                                        <p className="font-medium truncate">{s.title}</p>
+                                        <Link className="underline" href={`/admin/sessions/${s.id}`}>
+                                            <p className="font-medium truncate">{s.title}</p>
+                                        </Link>
+
                                         <p className="text-sm opacity-70 truncate">
                                             Inicio: {formatAR(s.starts_at)} · Cutoff: {formatAR(s.cutoff_at)} · cap {s.capacity} · min {s.min_required} · {s.status}
                                         </p>
