@@ -58,19 +58,14 @@ export default async function AdminSessionsPage({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="starts_hour">Hora inicio (01–24)</Label>
-                            <select
-                                id="starts_hour"
-                                name="starts_hour"
-                                className="h-10 rounded-md border bg-transparent px-3 text-sm"
-                                defaultValue="19"
-                            >
-                                {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
-                                    <option key={h} value={h}>
-                                        {String(h).padStart(2, "0")}:00
-                                    </option>
-                                ))}
-                            </select>
+                            <Label htmlFor="starts_time">Hora inicio (HH:MM)</Label>
+                            <Input
+                                id="starts_time"
+                                name="starts_time"
+                                placeholder="19:00"
+                                inputMode="numeric"
+                                required
+                            />
                         </div>
 
                         <div className="grid gap-2">
@@ -79,20 +74,17 @@ export default async function AdminSessionsPage({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="cutoff_hour">Hora cutoff (01–24)</Label>
-                            <select
-                                id="cutoff_hour"
-                                name="cutoff_hour"
-                                className="h-10 rounded-md border bg-transparent px-3 text-sm"
-                                defaultValue="17"
-                            >
-                                {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
-                                    <option key={h} value={h}>
-                                        {String(h).padStart(2, "0")}:00
-                                    </option>
-                                ))}
-                            </select>
+                            <Label htmlFor="cutoff_time">Hora cutoff (HH:MM)</Label>
+                            <Input
+                                id="cutoff_time"
+                                name="cutoff_time"
+                                placeholder="17:00"
+                                inputMode="numeric"
+                                required
+                            />
+                            <p className="text-xs opacity-70">Rango: 01:00 a 24:00 (24:00 solo).</p>
                         </div>
+
 
 
 

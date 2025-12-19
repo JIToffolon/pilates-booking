@@ -15,42 +15,42 @@ function addOneDay(dateStr: string) {
   return d.toISOString().slice(0, 10); // YYYY-MM-DD
 }
 
-function buildIso(dateStr: string, hour: number, offset = "-03:00") {
-  // Permitir 24:00 => 00:00 del día siguiente
+function buildIso(dateStr: string, timeStr: string, offset = "-03:00") {
+  const [hour, minute] = timeStr.split(":").map(Number);
+
+  // 24:00 => 00:00 del día siguiente
   if (hour === 24) {
     const next = addOneDay(dateStr);
     return `${next}T00:00:00${offset}`;
   }
 
   const hh = String(hour).padStart(2, "0");
-  return `${dateStr}T${hh}:00:00${offset}`;
+  const mm = String(minute).padStart(2, "0");
+  return `${dateStr}T${hh}:${mm}:00${offset}`;
 }
+
+
 
 export async function createSession(formData: FormData): Promise<void> {
   const parsed = SessionCreateSchema.safeParse({
     title: formData.get("title"),
     starts_date: formData.get("starts_date"),
-    starts_hour: formData.get("starts_hour"),
+    starts_time: formData.get("starts_time"),
     cutoff_date: formData.get("cutoff_date"),
-    cutoff_hour: formData.get("cutoff_hour"),
+    cutoff_time: formData.get("cutoff_time"),
     capacity: formData.get("capacity"),
     min_required: formData.get("min_required"),
     notes: formData.get("notes"),
   });
 
-  if (!parsed.success) {
-    redirect(errUrl(parsed.error.issues[0]?.message ?? "Datos inválidos"));
-  }
 
-  const starts_at = buildIso(parsed.data.starts_date, parsed.data.starts_hour);
-  const cutoff_at = buildIso(parsed.data.cutoff_date, parsed.data.cutoff_hour);
+  if (!parsed.success) redirect(errUrl(parsed.error.issues[0]?.message ?? "Datos inválidos"));
 
-  if (new Date(cutoff_at) > new Date(starts_at)) {
-    redirect(errUrl("cutoff debe ser <= starts"));
-  }
-  if (parsed.data.min_required > parsed.data.capacity) {
-    redirect(errUrl("min_required debe ser <= capacity"));
-  }
+  const starts_at = buildIso(parsed.data.starts_date, parsed.data.starts_time);
+  const cutoff_at = buildIso(parsed.data.cutoff_date, parsed.data.cutoff_time);
+
+  if (new Date(cutoff_at) > new Date(starts_at)) redirect(errUrl("cutoff debe ser <= starts"));
+  if (parsed.data.min_required > parsed.data.capacity) redirect(errUrl("min_required debe ser <= capacity"));
 
   const { supabase } = await requireAdmin();
 
