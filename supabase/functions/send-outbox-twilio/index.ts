@@ -11,6 +11,29 @@ function sanitizeVar(v: unknown) {
     return String(v ?? "").replace(/\r?\n|\r/g, " ").trim();
 }
 
+function formatARDateTime(input: unknown) {
+  const raw = sanitizeVar(input);
+
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return raw;
+
+  // 22/12 13:00 hs (Argentina)
+  const fmt = new Intl.DateTimeFormat("es-AR", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+
+  const parts = fmt.formatToParts(d);
+  const get = (type: string) => parts.find(p => p.type === type)?.value ?? "";
+
+  return `${get("day")}/${get("month")} ${get("hour")}:${get("minute")} hs`.trim();
+}
+
+
 Deno.serve(async (req) => {
     try {
         const CRON_SECRET = Deno.env.get("CRON_SECRET");
@@ -72,13 +95,27 @@ Deno.serve(async (req) => {
                     throw new Error(`Unknown template_name: ${templateName}`);
                 }
 
-                const to = `whatsapp:${n.recipient_phone_e164}`;
+                const { data: p, error: pErr } = await sb
+                    .from("profiles")
+                    .select("phone_e164, full_name")
+                    .eq("id", n.recipient_user_id)
+                    .maybeSingle();
+
+                if (pErr) throw new Error(`profile lookup failed: ${pErr.message}`);
+                const phone = p?.phone_e164;
+                if (!phone) throw new Error("missing recipient phone_e164 on profile");
+
+                const to = `whatsapp:${phone}`;
+
+                await sb.from("notifications_outbox")
+                    .update({ recipient_phone_e164: phone })
+                    .eq("id", n.id);
 
                 const tv = n.template_vars ?? {};
                 const contentVarsObj: Record<string, string> = {
                     "1": sanitizeVar(tv.recipient_full_name),
                     "2": sanitizeVar(tv.session_title),
-                    "3": sanitizeVar(tv.starts_at),
+                    "3": formatARDateTime(tv.starts_at),
                     "4": sanitizeVar(tv.new_status),
                 };
 
